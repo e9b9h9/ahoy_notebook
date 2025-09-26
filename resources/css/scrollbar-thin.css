@@ -1,0 +1,29 @@
+/* Custom scrollbar styling */
+.hidden-scrollbar {
+  scrollbar-width: thin; /* Firefox */
+  scrollbar-color: transparent transparent; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+}
+
+.hidden-scrollbar::-webkit-scrollbar {
+  width: 6px; /* Width of the scrollbar */
+  height: 6px;
+}
+
+.hidden-scrollbar::-webkit-scrollbar-track {
+  background: transparent; /* Track background */
+}
+
+.hidden-scrollbar::-webkit-scrollbar-thumb {
+  background-color: transparent; /* Thumb color */
+  border-radius: 3px;
+}
+
+/* Show scrollbar on hover for better UX */
+.hidden-scrollbar:hover::-webkit-scrollbar-thumb {
+  background-color: rgba(156, 163, 175, 0.3); /* Light gray with transparency */
+}
+
+.hidden-scrollbar:hover {
+  scrollbar-color: rgba(156, 163, 175, 0.3) transparent; /* Firefox */
+}

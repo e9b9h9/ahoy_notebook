@@ -1,0 +1,246 @@
+<script setup lang="ts">
+import { ref, onMounted } from 'vue';
+import axios from 'axios';
+import BaseButton from '@/components/atoms/BaseButton.vue';
+
+// Page ID for testing
+const PAGE_ID = 'database-schema';
+
+// Layout data
+const logMessages = ref<string[]>([]);
+const apiResponse = ref<any>(null);
+const errorMessage = ref<string | null>(null);
+
+// Add a log message with timestamp
+function addLog(message: string) {
+  const timestamp = new Date().toLocaleTimeString();
+  logMessages.value.push(`[${timestamp}] ${message}`);
+}
+
+// Clear logs
+function clearLogs() {
+  logMessages.value = [];
+  apiResponse.value = null;
+  errorMessage.value = null;
+}
+
+// Helper function to create a basic layout
+function createBasicLayout() {
+  return {
+    nodes: [
+      { id: 'test-node-1', position: { x: 100, y: 100 }, hidden: false },
+      { id: 'test-node-2', position: { x: 300, y: 200 }, hidden: false }
+    ],
+    edges: []
+  };
+}
+
+// Test saving a layout
+async function testSaveLayout() {
+  try {
+    addLog('Testing save layout...');
+    errorMessage.value = null;
+    
+    const layoutData = createBasicLayout();
+    
+    // Make the API call directly with the expected structure
+    const response = await axios.post('/api/save-diagram-layout', {
+      page_id: PAGE_ID,
+      name: 'TestLayout',
+      layout_type: 'table_node_layout',
+      layout_data: layoutData
+    });
+    
+    apiResponse.value = response.data;
+    addLog(`Save layout API call successful: ${JSON.stringify(response.data)}`);
+  } catch (error: any) {
+    console.error('Save layout test failed:', error);
+    errorMessage.value = error.message;
+    if (error.response) {
+      apiResponse.value = error.response.data;
+      addLog(`Save layout API error (${error.response.status}): ${JSON.stringify(error.response.data)}`);
+    } else {
+      addLog(`Save layout error: ${error.message}`);
+    }
+  }
+}
+
+// Test loading a layout
+async function testLoadLayout() {
+  try {
+    addLog('Testing load layout...');
+    errorMessage.value = null;
+    
+    // Make the API call directly
+    const response = await axios.get('/api/get-diagram-layout', {
+      params: {
+        page_id: PAGE_ID,
+        name: 'TestLayout'
+      }
+    });
+    
+    apiResponse.value = response.data;
+    addLog(`Load layout API call successful: ${JSON.stringify(response.data)}`);
+  } catch (error: any) {
+    console.error('Load layout test failed:', error);
+    errorMessage.value = error.message;
+    if (error.response) {
+      apiResponse.value = error.response.data;
+      addLog(`Load layout API error (${error.response.status}): ${JSON.stringify(error.response.data)}`);
+    } else {
+      addLog(`Load layout error: ${error.message}`);
+    }
+  }
+}
+
+// Save page settings
+async function testSavePageSettings() {
+  try {
+    addLog('Testing save page settings...');
+    errorMessage.value = null;
+    
+    const settings = {
+      activeTab: 'layouts',
+      activeLayoutName: 'TestLayout',
+      activeLayoutId: null
+    };
+    
+    // Make the API call directly
+    const response = await axios.post('/api/save-diagram-layout', {
+      page_id: PAGE_ID,
+      name: 'PageSettings',
+      layout_type: 'page_settings',
+      layout_data: { settings }
+    });
+    
+    apiResponse.value = response.data;
+    addLog(`Save page settings API call successful: ${JSON.stringify(response.data)}`);
+  } catch (error: any) {
+    console.error('Save page settings test failed:', error);
+    errorMessage.value = error.message;
+    if (error.response) {
+      apiResponse.value = error.response.data;
+      addLog(`Save page settings API error (${error.response.status}): ${JSON.stringify(error.response.data)}`);
+    } else {
+      addLog(`Save page settings error: ${error.message}`);
+    }
+  }
+}
+
+// Load page settings
+async function testLoadPageSettings() {
+  try {
+    addLog('Testing load page settings...');
+    errorMessage.value = null;
+    
+    // Make the API call directly
+    const response = await axios.get('/api/get-diagram-layout', {
+      params: {
+        page_id: PAGE_ID,
+        name: 'PageSettings'
+      }
+    });
+    
+    apiResponse.value = response.data;
+    addLog(`Load page settings API call successful: ${JSON.stringify(response.data)}`);
+  } catch (error: any) {
+    console.error('Load page settings test failed:', error);
+    errorMessage.value = error.message;
+    if (error.response) {
+      apiResponse.value = error.response.data;
+      addLog(`Load page settings API error (${error.response.status}): ${JSON.stringify(error.response.data)}`);
+    } else {
+      addLog(`Load page settings error: ${error.message}`);
+    }
+  }
+}
+
+// Inspect localStorage for layout data
+function inspectLocalStorage() {
+  try {
+    addLog('Checking localStorage for layout information...');
+    
+    // Check for page layout settings
+    const pageLayoutData = localStorage.getItem(`page_layout_${PAGE_ID}`);
+    if (pageLayoutData) {
+      const pageSettings = JSON.parse(pageLayoutData);
+      addLog(`Page layout settings found: ${JSON.stringify(pageSettings)}`);
+    } else {
+      addLog('No page layout settings found in localStorage');
+    }
+    
+    // Check for TestLayout
+    const testLayoutData = localStorage.getItem(`diagram_layout_${PAGE_ID}_TestLayout`);
+    if (testLayoutData) {
+      addLog(`TestLayout found in localStorage with ${JSON.parse(testLayoutData).nodes.length} nodes`);
+    } else {
+      addLog('No TestLayout found in localStorage');
+    }
+    
+    // Check for Default layout
+    const defaultLayoutData = localStorage.getItem(`diagram_layout_${PAGE_ID}_Default`);
+    if (defaultLayoutData) {
+      addLog(`Default layout found in localStorage with ${JSON.parse(defaultLayoutData).nodes.length} nodes`);
+    } else {
+      addLog('No Default layout found in localStorage');
+    }
+    
+    // Check for PageSettings layout
+    const pageSettingsData = localStorage.getItem(`diagram_layout_${PAGE_ID}_PageSettings`);
+    if (pageSettingsData) {
+      addLog(`PageSettings layout found in localStorage`);
+    } else {
+      addLog('No PageSettings layout found in localStorage');
+    }
+  } catch (error) {
+    addLog(`Error inspecting localStorage: ${error}`);
+  }
+}
+
+// Run a simple test on mount
+onMounted(() => {
+  addLog('Layout Debugger mounted');
+});
+</script>
+
+<template>
+  <div class="layout-debugger p-4">
+    <h2 class="text-lg font-semibold mb-4">Layout API Debugger</h2>
+    
+    <div class="flex gap-2 mb-4">
+      <BaseButton @click="testSaveLayout">Test Save Layout</BaseButton>
+      <BaseButton @click="testLoadLayout">Test Load Layout</BaseButton>
+      <BaseButton @click="testSavePageSettings">Test Save Page Settings</BaseButton>
+      <BaseButton @click="testLoadPageSettings">Test Load Page Settings</BaseButton>
+      <BaseButton @click="inspectLocalStorage" variant="outline">Inspect LocalStorage</BaseButton>
+      <BaseButton @click="clearLogs" variant="outline">Clear Logs</BaseButton>
+    </div>
+    
+    <!-- Error message -->
+    <div v-if="errorMessage" class="bg-red-50 border border-red-200 text-red-700 p-3 rounded mb-4">
+      {{ errorMessage }}
+    </div>
+    
+    <!-- API Response -->
+    <div v-if="apiResponse" class="mb-4">
+      <h3 class="font-semibold mb-2">API Response:</h3>
+      <pre class="bg-gray-50 p-3 rounded text-xs overflow-auto max-h-40">{{ JSON.stringify(apiResponse, null, 2) }}</pre>
+    </div>
+    
+    <!-- Logs -->
+    <div>
+      <h3 class="font-semibold mb-2">Logs:</h3>
+      <div class="bg-gray-50 p-3 rounded h-64 overflow-y-auto text-xs font-mono">
+        <div v-for="(log, index) in logMessages" :key="index" class="py-1">
+          {{ log }}
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.layout-debugger {
+  max-width: 800px;
+}
+</style> 
